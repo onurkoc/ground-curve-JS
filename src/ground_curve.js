@@ -1,11 +1,11 @@
-/* eslint-disable no-undef */
-const math = require('math');  // math.js
+/*jshint esversion: 7 */
+
 const plotly = require('plotly.js-dist');  // plotting
+const math = require('math');  // math.js
 const regression = require('regression');
 const lineIntersect = require('@turf/line-intersect').default;
-const helpers =require('@turf/helpers');
+const helpers =require('@turf/helpers');  //helpers module of geospatial engine "TURF" for linestrings function
 
-/* eslint-disable no-undef */
 const gammaSlider = document.getElementById('gammaSlider');
 const heightSlider = document.getElementById('heightSlider');
 const nuSlider = document.getElementById('nuSlider');
@@ -65,7 +65,7 @@ function groundCurve(gamma, H, nu, E, D, c, phi, f_ck, E_c, nu_c, t_c,
   phi.value, f_ck.value, E_c.value, nu_c.value, t_c.value,
   dis_sup.value, advance_rate.value];
 
-  variablesTypeNumber = variables.map(Number);
+  var variablesTypeNumber = variables.map(Number);
   [gamma, H, nu, E, D, c, phi, f_ck, E_c, nu_c, t_c,
     dis_sup, advance_rate] = variablesTypeNumber;
 
@@ -321,6 +321,10 @@ function groundCurve(gamma, H, nu, E, D, c, phi, f_ck, E_c, nu_c, t_c,
         y: (p_cr > 0) ? [p_cr / 1000]:[],
         //y: [p_cr / 1000],
     },
+    plasticRadius: {
+        x: [0],
+        y: [r_pm]
+    },
   };
 
   const groundCurvePoints = [];
@@ -359,15 +363,18 @@ function groundCurve(gamma, H, nu, E, D, c, phi, f_ck, E_c, nu_c, t_c,
     );
   }
 
-  var groundCurveLine = helpers.lineString(groundCurvePointsTest);
-  var supportCurveLine = helpers.lineString(supportCurvePointsTest);
+  var groundCurveLine = helpers.lineString(groundCurvePointsTest);  // From TURF
+  var supportCurveLine = helpers.lineString(supportCurvePointsTest);  // From TURF
 
   var intersectTest = lineIntersect(
     groundCurveLine,
     supportCurveLine
     );
-
-  console.log(intersectTest.features[0].geometry.coordinates);
+  try {
+    console.log(intersectTest.features[0].geometry.coordinates);
+  } catch(error) {
+    console.log(error);
+  }
 
   //usage -> intersectTest.features[0].geometry.coordinates
   //returns -> an array with x and y coordinates
@@ -393,7 +400,7 @@ function groundCurve(gamma, H, nu, E, D, c, phi, f_ck, E_c, nu_c, t_c,
       (k - 1) * math.max(...p_point) + sigma_cm)) ** (1 / (k - 1));
     
     // define zip function which zips two arrays as pairs
-    zip = (...rows) => [...rows[0]].map((_, c) => rows.map(row => row[c]));
+    var zip = (...rows) => [...rows[0]].map((_, c) => rows.map(row => row[c]));
     var zippedArray = zip(p_scl, p_point);
 
     zippedArray.forEach(item => {
@@ -686,7 +693,20 @@ function updateGraphic(gammaValue, heightValue, nuValue, elasticityValue,
     yaxis: 'y1',
   };
 
+  const trace3_2 = {
+    x: obj.plasticRadius.x,
+    y: obj.plasticRadius.y,
+    mode: 'markers',
+    type: 'scatter',
+    visible: true,
+    showlegend: true,
+    hoverinfo: 'none',
+    opacity: 0,
+    name: `R_pm: ${obj.plasticRadius.y[0].toFixed(2)}`,
+  };
+
   const data = [trace1, trace1_1, trace2, trace3, trace3_1];
+  const dataBasic = [trace1, trace1_1, trace2, trace3, trace3_1, trace3_2];
 
   if (Object.keys(obj).includes('LDP')) {
     obj.LDP.grayDashed.x.forEach((item, index) => {
@@ -919,6 +939,7 @@ function updateGraphic(gammaValue, heightValue, nuValue, elasticityValue,
       },
       range: [0, math.max(obj.groundCurve.y)],
       domain: [0.55, 1],
+      rangemode: 'nonnegative',
     },
     yaxis2: {
       title: 'Distance from Tunnel Face [m]',
@@ -933,6 +954,7 @@ function updateGraphic(gammaValue, heightValue, nuValue, elasticityValue,
       range: [0, math.max(obj.groundCurve.y)],
       domain: [0.55, 1],
       anchor: 'x2',
+      rangemode: 'nonnegative',
     },
     yaxis4: {
       title: 'Stress SpC [MPa]',
@@ -955,7 +977,56 @@ function updateGraphic(gammaValue, heightValue, nuValue, elasticityValue,
     shapes: verticalLines,
   };
 
+  const layoutBasic = {
+    title: "Ground Reaction Curve",
+    plot_bgcolor: '#f9f7f7',
+    showlegend: true,
+    titlefont: {
+      size: 20
+    },
+    margin: {
+      l: 50,
+      r: 50,
+      b: 50,
+      t: 50,
+      pad: 4,
+    },
+    height: 800,
+    width: 1300,
+    hovermode: 'closest',
+    autosize: true,
+    xaxis: {
+      rangemode: 'normal',
+      title: 'Tunnel Wall Displacement [m]',
+      range: [0, math.max(obj.groundCurve.x)],
+      tickformat: '.3f',
+      rangemode: 'nonnegative',
+    },
+    yaxis: {
+      scaleratio: 0.1,
+      tickformat: '.2f',
+      title: 'Support Pressure [MPa]',
+      titlefont: {
+        size: 12,
+      },
+      range: [0, math.max(obj.groundCurve.y)],
+      rangemode: 'nonnegative',
+    },
+    legend: {
+      traceorder: 'normal',
+      font: {
+        family: 'arial',
+        size: 12,
+        color: '#000',
+      },
+      bgcolor: '#E2E2E2',
+      bordercolor: '#FFFFFF',
+      borderwidth: 1.5,
+    },
+  };
+
   plotly.newPlot('graph', data, layout);
+  plotly.newPlot('graphBasic', dataBasic, layoutBasic);
 }
 
 function updateSlider() {
@@ -1058,3 +1129,27 @@ concNuInput.onchange = updateSlider;
 concThicknessInput.onchange = updateSlider;
 distSupportInput.onchange = updateSlider;
 advanceRateInput.onchange = updateSlider;
+
+function openCity(evt, cityName) {
+  // source: https://www.w3schools.com/howto/howto_js_tabs.asp
+  // JS to control the tabs in the index.html
+  var i, tabcontent, tablinks;
+
+  // Get all elements with class="tabcontent" and hide them
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+
+  // Get all elements with class="tablinks" and remove the class "active"
+  tablinks = document.getElementsByClassName("tablinks");
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].className = tablinks[i].className.replace(" active", "");
+  }
+
+  // Show the current tab, and add an "active" class to the button that opened the tab
+  document.getElementById(cityName).style.display = "block";
+  evt.currentTarget.className += " active";
+}
+
+document.getElementById("defaultOpen").click();
