@@ -59,6 +59,13 @@
       <Checkbox v-model="largeStrain" binary />
       <span>Large strain (Vrakas &amp; Anagnostou 2015)</span>
     </label>
+
+    <nav class="sidebar-links" aria-label="Links">
+      <a href="https://cv.onurkoc.net">Onur Koç</a>
+      <a href="https://apps.onurkoc.net">All apps</a>
+      <a href="https://www.linkedin.com/in/onur-koc-2ba17020/">LinkedIn</a>
+      <a href="https://github.com/onurkoc/ground-curve-JS/issues">Feedback</a>
+    </nav>
   </div>
 </template>
 
