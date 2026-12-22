@@ -5,7 +5,8 @@ export default defineConfig({
     base: './',
     plugins: [vue()],
     build: {
-        outDir: 'dist'
+        outDir: 'dist',
+        rollupOptions: { output: { entryFileNames: 'assets/app-[hash].js' } }
     },
     // Pre-bundle the large Plotly CJS bundle so the dev server does not transform it on first request
     optimizeDeps: {
