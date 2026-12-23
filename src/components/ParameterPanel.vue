@@ -65,6 +65,7 @@
       <a href="https://apps.onurkoc.net">All apps</a>
       <a href="https://www.linkedin.com/in/onur-koc-2ba17020/">LinkedIn</a>
       <a href="https://github.com/onurkoc/ground-curve-JS/issues">Feedback</a>
+      <a href="https://apps.onurkoc.net/privacy">Privacy</a>
     </nav>
   </div>
 </template>
